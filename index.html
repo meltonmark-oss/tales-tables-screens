@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#233027">
   <meta name="description" content="Browse the Melton collection of books, movies, TV, and tabletop games.">
   <title>Tales, Tables &amp; Screens</title>
-  <link rel="stylesheet" href="collection.css?v=44">
+  <link rel="stylesheet" href="collection.css?v=45">
   <script src="catalog-data.js?v=41" defer></script>
-  <script src="catalog-details.js?v=41" defer></script>
-  <script src="catalog.js?v=44" defer></script>
+  <script src="catalog-details.js?v=45" defer></script>
+  <script src="catalog.js?v=45" defer></script>
   <script src="movie-art-v29.js?v=35" defer></script>
   <script src="game-night-v24.js?v=41" defer></script>
   <script src="scanner-v26.js?v=28" defer></script>
@@ -102,6 +102,9 @@
         <label>Availability
           <select id="status"><option value="">All statuses</option><option value="available">Available</option><option value="out">Lent out</option></select>
         </label>
+        <label>Artwork
+          <select id="artworkFilter"><option value="">All artwork</option><option value="missing">Needs cover</option><option value="present">Has cover</option></select>
+        </label>
         <label>Sort
           <select id="sort"><option value="az">Title A–Z</option><option value="za">Title Z–A</option></select>
         </label>
@@ -143,6 +146,7 @@
 
     <div class="results-bar">
       <p id="summary" aria-live="polite"></p>
+      <button type="button" id="coverQueue" class="button cover-queue" title="Show items needing cover artwork" aria-label="Show items needing cover artwork" hidden></button>
       <div class="view-controls" role="group" aria-label="Collection view">
         <button type="button" id="gridView" class="button" data-view="grid" aria-label="Covers grid view" title="Covers grid view" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#icon-grid"/></svg><span>Covers</span></button>
         <button type="button" id="spinesView" class="button" data-view="spines" aria-label="Spines view" aria-pressed="false">Spines</button>
@@ -161,6 +165,7 @@
       <div id="detailContent"></div>
       <div class="dialog-actions">
         <button type="button" class="button primary" id="detailEdit">Edit item</button>
+        <button type="button" class="button secondary" id="detailFindArt" hidden>Find cover artwork</button>
         <button type="button" class="button secondary" id="detailEdition"><svg class="icon"><use href="#icon-scan"/></svg>Compare ISBN edition</button>
         <button type="button" class="button secondary" id="returnGame" hidden>Return to the wall</button>
       </div>
