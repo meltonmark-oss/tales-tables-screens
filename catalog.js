@@ -33,7 +33,7 @@ const sections = {
   games: { room: "Guild Hall", noun: "game", search: "games", icon: "dice" },
   kids: { room: "Little Tales", noun: "book", search: "kids’ books", icon: "kids" }
 };
-const filterIds = ["genre", "authorFilter", "pagesFilter", "yearFilter", "status", "sort"];
+const filterIds = ["genre", "authorFilter", "pagesFilter", "yearFilter", "status", "artworkFilter", "sort"];
 const textFilters = ["search", ...filterIds];
 const tabSettings = new Map();
 
@@ -87,6 +87,7 @@ function current(all = sectionItems()) {
   const q = $("search").value.trim().toLocaleLowerCase();
   const genre = $("genre").value;
   const status = $("status").value;
+  const artwork = $("artworkFilter").value;
   const author = tab === "books" || tab === "kids" ? $("authorFilter").value : "";
   const length = tab === "books" || tab === "kids" ? $("pagesFilter").value : "";
   const year = tab === "books" || tab === "kids" ? $("yearFilter").value : "";
@@ -96,6 +97,8 @@ function current(all = sectionItems()) {
       String(value || "").toLocaleLowerCase().includes(q))) return false;
     if (genre && !genreParts(x.genre).includes(genre)) return false;
     if (status && isLent(x) !== (status === "out")) return false;
+    if (artwork === "missing" && artworkFor(x)) return false;
+    if (artwork === "present" && !artworkFor(x)) return false;
     if (author && !String(x.author || "").toLocaleLowerCase().includes(author.toLocaleLowerCase())) return false;
     if (year && String(x.year || "") !== year) return false;
     if (length === "unknown") return !Number(x.pages);
@@ -263,6 +266,10 @@ function paintCards() {
   const { noun } = sections[tab];
   const count = n => n + " " + noun + (n === 1 ? "" : "s");
   $("roomCount").textContent = count(all.length) + " in your collection";
+  const needsCovers = all.filter(item => !artworkFor(item)).length;
+  $("coverQueue").textContent = needsCovers + (needsCovers === 1 ? " needs a cover" : " need covers");
+  $("coverQueue").hidden = needsCovers === 0;
+  $("coverQueue").setAttribute("aria-pressed", String($("artworkFilter").value === "missing"));
   const order = $("sort").value === "za" ? "Title Z–A" : "Title A–Z";
   $("summary").textContent = list.length === all.length ? order : list.length + " of " + count(all.length);
   $("random").disabled = !list.length;
@@ -356,6 +363,12 @@ function setView(view) {
 }
 
 $("filterToggle").onclick = () => setFiltersOpen($("filterFields").hidden);
+$("coverQueue").onclick = () => {
+  const filter = $("artworkFilter");
+  filter.value = filter.value === "missing" ? "" : "missing";
+  setFiltersOpen(true);
+  paintCards();
+};
 $("clearFilters").onclick = () => resetFilters();
 for (const id of textFilters) {
   $(id).addEventListener(id === "search" || id === "yearFilter" ? "input" : "change", paintCards);
@@ -435,6 +448,7 @@ function showDetails(id) {
     (details.length ? '<dl class="detail-info">' + details.map(([label, value]) =>
       '<div><dt>' + esc(label) + '</dt><dd>' + esc(value) + '</dd></div>').join("") + '</dl>' : "") + '</div></div>';
   $("detailEdition").hidden = !book;
+  $("detailFindArt").hidden = Boolean(artworkFor(item));
   $("returnGame").hidden = !game;
   openDialog("detailModal");
 }
@@ -453,6 +467,12 @@ $("detailEdition").onclick = () => {
   edit(detailId);
   $("editionTools").open = true;
   $("editionSummary").focus();
+};
+$("detailFindArt").onclick = () => {
+  const selected = detailId;
+  closeDialog("detailModal");
+  edit(selected);
+  $("findCover").click();
 };
 let editorVersion = 0;
 const recordById = id => items.find(item => String(item.id) === String(id));
