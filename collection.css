@@ -698,3 +698,12 @@ body[data-tab="games"] .detail-dialog[open] { animation: lift-game .18s ease-out
   body[data-tab="games"] .detail-dialog[open] { animation: none; }
   body[data-tab="games"] .shelf[data-view="grid"] .cover { transition: none; }
 }
+
+/* Artwork review controls use the existing collection palette. */
+.cover-queue { border-color: #d9c4a0; background: #fff5df; color: #493922; font-size: .82rem; font-weight: 650; padding: .42rem .68rem; line-height: 1.25; }
+.cover-queue[aria-pressed="true"] { background: #f2ddad; border-color: #b88d50; }
+.cover-queue:hover { border-color: #b88d50; }
+.results-bar { flex-wrap: wrap; column-gap: .75rem; row-gap: .5rem; }
+.results-bar #summary { flex: 1 1 12rem; }
+.results-bar .view-controls { margin-left: auto; }
+@media(max-width:480px) { .cover-queue { order: 2; } .results-bar .view-controls { order: 1; } }
